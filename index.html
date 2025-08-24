@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chen & Brent</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;1,400&family=Ibarra+Real+Nova:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --main-color: #738561;
+      --secondary-color: #f6f2e7;
+      --font-heading: 'Ibarra Real Nova', serif;
+      --font-body: 'Ibarra Real Nova', serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--secondary-color);
+      color: var(--main-color);
+      line-height: 1.4;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 4rem 2rem;
+      gap: 4rem;
+    }
+
+    .left, .right { flex: 1; max-width: 600px; }
+
+    .left h2 {
+      font-family: var(--font-heading);
+      font-size: 3rem;          /* Bigger text */
+      font-weight: 700;         /* Strongest available weight */
+      line-height: 1.05;        /* Tighter spacing */
+      margin-bottom: 1rem;
+      color: var(--main-color);
+    }
+
+    #countdown-timer {
+      font-size: 1.5rem;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      margin-top: 0.5rem;
+    }
+
+    .rsvp-deadline {
+      font-style: italic;
+      font-size: 1.2rem;
+      margin-top: 1.5rem;
+      color: var(--main-color);
+    }
+
+    .left p:not(.rsvp-deadline) {
+    margin-top: 0.8rem;
+    font-size: 1.05rem;
+}
+
+
+    .right label {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-top: 1rem;
+      display: block;
+      color: var(--main-color);
+    }
+
+    .right input {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      border: 1px solid var(--main-color);
+      border-radius: 8px;
+      background-color: transparent;
+      color: var(--main-color);
+      margin-top: 0.25rem;
+      margin-bottom: 0.75rem;  /* extra breathing room between fields */
+    }
+
+    .right button {
+      background-color: transparent;
+      border: 2px solid var(--main-color);
+      color: var(--main-color);
+      padding: 0.75rem 1.5rem;
+      font-size: 1.1rem;
+      font-family: var(--font-heading);
+      font-weight: 500;
+      text-align: center;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease, color 0.3s ease, opacity 0.2s ease;
+      width: fit-content;
+      margin-top: 1rem;
+    }
+
+    .right button:hover { background-color: var(--main-color); color: white; }
+    .right button[disabled] { opacity: 0.6; cursor: not-allowed; }
+
+    .status {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+    }
+    .status.success { color: #2f855a; }
+    .status.error   { color: #a33a3a; }
+
+    @media (max-width: 900px) {
+      .container { flex-direction: column; padding: 3rem 1.5rem; gap: 3rem; }
+      .left h2 { font-size: 2.5rem; text-align: center; }
+      #countdown-timer, .rsvp-deadline { text-align: center; }
+      .right { width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- LEFT SECTION -->
+    <div class="left">
+      <h2>We said YES,<br>and we want you to as well.</h2>
+      <div id="countdown-timer">Loading...</div>
+      <p class="rsvp-deadline">We’d love your RSVP by October 15, 2025.</p>
+      <p>Save the Date: Friday, November 14, 2025</p>
+      <p>Ceremony & Reception: Archie’s Events Place</p>
+      <p>For any inquiries, please contact<br>Jana Ng +63 961 893 8203<br>Chen Guevarra +63 917 915 8927</p>
+
+    </div>
+
+    <!-- RIGHT SECTION -->
+    <div class="right">
+      <form id="rsvp-form">
+        <label for="full-name">Full Name</label>
+        <input type="text" id="full-name" name="full-name" required />
+
+        <label for="contact">Contact Number</label>
+        <input type="text" id="contact" name="contact" required />
+
+        <label for="guests">Have extra seats in your invite? Add your guests’ full names below. If you're attending solo, type ‘N/A’.</label>
+        <input type="text" id="guests" name="guests" required />
+
+        <label for="car">Will you be bringing a car?</label>
+        <input type="text" id="car" name="car" required />
+
+        <label for="how-met">How did Brent & Chen meet?</label>
+        <input type="text" id="how-met" name="how-met" required />
+
+        <button type="submit" id="submit-btn">Submit</button>
+        <div id="status" class="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Countdown
+    const countdownTarget = new Date("November 14, 2025 16:00:00").getTime();
+    const countdownEl = document.getElementById("countdown-timer");
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = countdownTarget - now;
+      if (diff <= 0) {
+        countdownEl.textContent = "It's the big day!";
+        return;
+      }
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      countdownEl.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Form submit
+    const FORM_URL = "https://script.google.com/macros/s/AKfycbyxaEXYBvZu-35UTjxIxESMblTMhDqbeFkSJP1XkvAGEACl8rKP2XZi5gDKaZELdf4l/exec";
+    const form = document.getElementById("rsvp-form");
+    const btn = document.getElementById("submit-btn");
+    const statusEl = document.getElementById("status");
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      statusEl.textContent = "";
+      statusEl.className = "status";
+      btn.disabled = true;
+      btn.textContent = "Submitting…";
+
+      try {
+        const formData = new FormData(form);
+        const res = await fetch(FORM_URL, { method: "POST", body: formData });
+
+        if (!res.ok) throw new Error("Network response was not ok");
+
+        const text = await res.text();
+        // Script returns "Success" on success (per Apps Script)
+        if (text && text.toLowerCase().includes("success")) {
+          statusEl.textContent = "RSVP submitted successfully. Thank you!";
+          statusEl.classList.add("success");
+          form.reset();
+        } else {
+          statusEl.textContent = "Submission received, but response was unexpected.";
+          statusEl.classList.add("error");
+        }
+      } catch (err) {
+        statusEl.textContent = "Something went wrong. Please try again.";
+        statusEl.classList.add("error");
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit";
+      }
+    });
+  </script>
+</body>
+</html>
